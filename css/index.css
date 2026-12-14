@@ -1346,9 +1346,19 @@ html {
   transition: opacity .6s ease;
 }
 
+/* Logo waits off-screen until the image is loaded; main.js then adds .play */
+#intro-animation:not(.play) #intro-logo {
+  animation: none;
+  opacity: 0;
+}
 
+/* Skip the intro for visitors who ask for reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  #intro-animation { display: none; }
+}
 
-
+/* To switch the intro off again, uncomment this:
 #intro-animation {
   display: none !important;
 }
+*/

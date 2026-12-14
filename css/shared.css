@@ -161,3 +161,13 @@
   cursor: pointer;
 }
 .lang-btn:hover{ background: rgba(255,255,255,0.16); }
+
+/* ---------- Performance ---------- */
+/* Grain overlay disabled: full-screen blend layer caused scroll lag.
+   Delete this rule to bring it back. */
+.grain { display: none; }
+
+/* Stop the 3D photo carousel when it's scrolled out of view (set by main.js) */
+.photo-carousel.is-offscreen .photo-carousel__ring {
+  animation-play-state: paused;
+}

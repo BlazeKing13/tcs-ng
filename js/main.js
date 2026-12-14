@@ -140,25 +140,57 @@
     });
   }
   // ---------- Intro animation ----------
+  // Starts as soon as the intro image itself is ready (not the whole page),
+  // so the logo never flies off before the overlay fades.
   function initIntroAnimation() {
-  const intro = document.getElementById("intro-animation");
-  if (!intro) return;
+    const intro = document.getElementById("intro-animation");
+    if (!intro) return;
+    const logo = document.getElementById("intro-logo");
 
-  window.addEventListener("load", () => {
-
-    setTimeout(() => {
-
+    let done = false;
+    const finish = () => {
+      if (done) return;
+      done = true;
       intro.style.opacity = "0";
       intro.style.pointerEvents = "none";
+      setTimeout(() => intro.remove(), 600);
+    };
 
-      setTimeout(()=>{
-        intro.remove();
-      },600);
+    // Reduced motion (CSS hides it) or no logo: just remove the overlay
+    if (!logo || getComputedStyle(intro).display === "none") {
+      intro.remove();
+      return;
+    }
 
-    }, 3400);
+    let started = false;
+    const start = () => {
+      if (started) return;
+      started = true;
+      intro.classList.add("play");
+      setTimeout(finish, 3400);
+    };
 
-  });
-}
+    if (logo.complete && logo.naturalWidth) start();
+    else {
+      logo.addEventListener("load", start, { once: true });
+      logo.addEventListener("error", finish, { once: true });
+    }
+
+    // Safety net: never block the page for more than 8 s
+    setTimeout(finish, 8000);
+  }
+
+  // ---------- Pause carousels while off-screen ----------
+  function initCarouselPause() {
+    const carousels = document.querySelectorAll(".photo-carousel");
+    if (!carousels.length || !("IntersectionObserver" in window)) return;
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((e) =>
+        e.target.classList.toggle("is-offscreen", !e.isIntersecting)
+      );
+    });
+    carousels.forEach((c) => io.observe(c));
+  }
 
   document.addEventListener("DOMContentLoaded", () => {
     initHeader();
@@ -168,5 +200,6 @@
     initMapModal();
     initGravityFlyby();
     initIntroAnimation();
+    initCarouselPause();
   });
 })();
